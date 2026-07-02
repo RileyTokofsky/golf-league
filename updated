@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tokofsky Golf League</title>
+<style>
+  :root {
+    --green: #1e6b3a;
+    --green-dark: #14522b;
+    --green-light: #e8f3ec;
+    --gold: #c9a227;
+    --bg: #f6f7f4;
+    --card: #ffffff;
+    --text: #1c2320;
+    --muted: #6b7570;
+    --border: #dde3de;
+    --red: #b23b3b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    max-width: 520px; margin: 0 auto; min-height: 100vh;
+  }
+  header {
+    background: var(--green); color: #fff;
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 10;
+  }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header .sub { font-size: 12px; opacity: .85; }
+  main { padding: 14px; padding-bottom: 90px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: center; }
+  .btn {
+    display: block; width: 100%; padding: 14px; border: none; border-radius: 12px;
+    background: var(--green); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  .btn:active { background: var(--green-dark); }
+  .btn.secondary { background: var(--card); color: var(--green); border: 2px solid var(--green); }
+  .btn.danger { background: #fff; color: var(--red); border: 2px solid var(--red); }
+  .btn.small { padding: 8px 12px; font-size: 14px; width: auto; display: inline-block; border-radius: 8px; }
+  .row { display: flex; gap: 10px; }
+  .row .btn { flex: 1; }
+  input[type=text], input[type=date], select {
+    width: 100%; padding: 12px; font-size: 16px; border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 10px; background: #fff; color: var(--text);
+  }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+  .prow { display: flex; gap: 8px; align-items: center; }
+  .prow .pname-input { flex: 1; }
+  .prow span { flex: 1; font-size: 16px; }
+  label.pick { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--border); font-size: 17px; font-weight: 600; color: var(--text); text-transform: none; letter-spacing: 0; margin: 0; }
+  label.pick:last-of-type { border-bottom: none; margin-bottom: 10px; }
+  label.pick input { width: 24px; height: 24px; accent-color: var(--green); }
+  .medal { font-size: 15px; }
+  .rank1 td { background: #fdf8e7; }
+  .toPar-under { color: var(--red); font-weight: 700; }
+  .toPar-over { color: var(--text); }
+  .toPar-even { color: var(--green); font-weight: 700; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .roundItem { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .roundItem:last-child { border-bottom: none; }
+  .roundItem .who { font-size: 13px; color: var(--muted); }
+  .chip { display: inline-block; background: var(--green-light); color: var(--green-dark); border-radius: 20px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+
+  /* ---- score entry ---- */
+  .holeNav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .holeNav button { background: var(--card); border: 2px solid var(--green); color: var(--green); font-size: 22px; font-weight: 700; width: 52px; height: 52px; border-radius: 12px; cursor: pointer; }
+  .holeNav button:disabled { opacity: .3; }
+  .holeTitle { text-align: center; }
+  .holeTitle .h { font-size: 26px; font-weight: 800; }
+  .parPick { display: flex; gap: 6px; justify-content: center; margin-top: 4px; }
+  .parPick button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 4px 12px; font-size: 13px; cursor: pointer; color: var(--text); }
+  .parPick button.on { background: var(--green); color: #fff; border-color: var(--green); }
+  .playerRow { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .playerRow:last-child { border-bottom: none; }
+  .playerRow .pname { font-size: 17px; font-weight: 700; }
+  .playerRow .ptot { font-size: 12px; color: var(--muted); }
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  .stepper button { width: 48px; height: 48px; border-radius: 12px; border: none; background: var(--green-light); color: var(--green-dark); font-size: 26px; font-weight: 700; cursor: pointer; }
+  .stepper button:active { background: var(--green); color: #fff; }
+  .stepper .val { width: 44px; text-align: center; font-size: 26px; font-weight: 800; }
+  .stepper .val.ghost { color: #b9c2bc; }
+  .holeDots { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 12px; }
+  .holeDots span { width: 22px; height: 22px; border-radius: 50%; background: #e2e7e2; color: var(--muted); font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .holeDots span.done { background: var(--green); color: #fff; }
+  .holeDots span.cur { outline: 2px solid var(--gold); }
+
+  .scorecardWrap { overflow-x: auto; }
+  .scorecard { font-size: 12px; }
+  .scorecard th, .scorecard td { padding: 4px 5px; text-align: center; white-space: nowrap; }
+  .scorecard td:first-child, .scorecard th:first-child { text-align: left; position: sticky; left: 0; background: var(--card); }
+  .sc-birdie { color: var(--red); font-weight: 700; }
+  .sc-bogey { color: #8a6d1a; }
+
+  footer.nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 520px; background: var(--card); border-top: 1px solid var(--border);
+    display: flex; z-index: 10;
+  }
+  footer.nav button {
+    flex: 1; padding: 12px 0 18px; background: none; border: none; font-size: 12px; font-weight: 600;
+    color: var(--muted); cursor: pointer;
+  }
+  footer.nav button.on { color: var(--green); }
+  footer.nav button .ico { display: block; font-size: 20px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="hdrTitle">Golf League</h1>
+    <div class="sub" id="hdrSub"></div>
+  </div>
+  <div id="hdrRight"></div>
+</header>
+<main id="app"></main>
+<footer class="nav" id="nav">
+  <button onclick="App.go('home')" id="nav-home"><span class="ico">🏆</span>Standings</button>
+  <button onclick="App.go('rounds')" id="nav-rounds"><span class="ico">📋</span>Rounds</button>
+  <button onclick="App.startRound()" id="nav-play"><span class="ico">⛳️</span>Play</button>
+  <button onclick="App.go('settings')" id="nav-settings"><span class="ico">⚙️</span>League</button>
+</footer>
+
+<script>
+'use strict';
+const KEY = 'golf-league-v1';
+
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function today() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function fmtDate(iso) {
+  const [y,m,d] = iso.split('-').map(Number);
+  return new Date(y, m-1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function toParStr(n) {
+  if (n === 0) return 'E';
+  return n > 0 ? '+' + n : String(n);
+}
+function toParClass(n) { return n < 0 ? 'toPar-under' : (n === 0 ? 'toPar-even' : 'toPar-over'); }
+
+let db = load();
+let state = db.leagues.find(l => l.id === db.activeLeagueId) || null; // active league
+let screen = 'home';
+let curHole = 0; // 0-indexed
+
+function migrateLeague(d) {
+  return { id: uid(), leagueName: d.leagueName || 'Golf League', players: d.players || [], rounds: d.rounds || [], activeRoundId: d.activeRoundId || null };
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.leagues) return d;
+      if (d.setup && d.players) { // pre-multi-league format
+        const lg = migrateLeague(d);
+        return { leagues: [lg], activeLeagueId: lg.id };
+      }
+    }
+  } catch (e) { /* fall through to fresh state */ }
+  return { leagues: [], activeLeagueId: null };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+// ---------- round math ----------
+function playedHoles(round, pid) {
+  return round.scores[pid].map((s, i) => s != null ? i : -1).filter(i => i >= 0);
+}
+function totalFor(round, pid) {
+  return round.scores[pid].reduce((a, s) => a + (s || 0), 0);
+}
+function toParFor(round, pid) {
+  let tp = 0;
+  round.scores[pid].forEach((s, i) => { if (s != null) tp += s - round.pars[i]; });
+  return tp;
+}
+function roundPlayers(round) {
+  return Object.keys(round.scores).map(pid => state.players.find(p => p.id === pid) || { id: pid, name: 'Unknown' });
+}
+function activePlayers() {
+  return state.players.filter(p => !p.removed);
+}
+// points: n players -> best gets n, worst gets 1; ties split evenly
+function roundResults(round) {
+  const entries = roundPlayers(round).map(p => ({
+    player: p, total: totalFor(round, p.id), toPar: toParFor(round, p.id)
+  }));
+  entries.sort((a, b) => a.total - b.total);
+  const n = entries.length;
+  let i = 0;
+  while (i < n) {
+    let j = i;
+    while (j + 1 < n && entries[j+1].total === entries[i].total) j++;
+    // ranks i..j tied; points for ranks i..j are (n-i) down to (n-j)
+    let pts = 0;
+    for (let r = i; r <= j; r++) pts += (n - r);
+    pts /= (j - i + 1);
+    for (let r = i; r <= j; r++) { entries[r].points = pts; entries[r].rank = i + 1; }
+    i = j + 1;
+  }
+  return entries;
+}
+// skins: lowest unique score on a hole wins skin + carryovers
+function skinsFor(round) {
+  const pids = Object.keys(round.scores);
+  const won = {}; pids.forEach(pid => won[pid] = 0);
+  let carry = 1;
+  const detail = [];
+  for (let h = 0; h < round.holes; h++) {
+    const scores = pids.map(pid => ({ pid, s: round.scores[pid][h] })).filter(x => x.s != null);
+    if (scores.length < pids.length) { continue; } // hole not fully scored: skip, no carry change
+    const min = Math.min(...scores.map(x => x.s));
+    const winners = scores.filter(x => x.s === min);
+    if (winners.length === 1) {
+      won[winners[0].pid] += carry;
+      detail.push({ hole: h + 1, pid: winners[0].pid, count: carry });
+      carry = 1;
+    } else {
+      carry++;
+    }
+  }
+  return { won, detail };
+}
+// handicap: avg of best 3 of last 5 to-par differentials (9-hole rounds doubled)
+function handicapFor(pid) {
+  if (!state) return null;
+  const diffs = state.rounds
+    .filter(r => r.finished && r.scores[pid] && playedHoles(r, pid).length === r.holes)
+    .slice(-5)
+    .map(r => toParFor(r, pid) * (r.holes === 9 ? 2 : 1));
+  if (diffs.length === 0) return null;
+  diffs.sort((a, b) => a - b);
+  const use = diffs.slice(0, Math.min(3, diffs.length));
+  return use.reduce((a, b) => a + b, 0) / use.length;
+}
+
+function seasonStats() {
+  const stats = {};
+  activePlayers().forEach(p => stats[p.id] = { player: p, points: 0, rounds: 0, wins: 0, bestToPar: null, sumToPar: 0, skins: 0 });
+  state.rounds.filter(r => r.finished).forEach(r => {
+    const res = roundResults(r);
+    const skins = skinsFor(r).won;
+    res.forEach(e => {
+      const s = stats[e.player.id]; if (!s) return;
+      s.points += e.points; s.rounds++;
+      if (e.rank === 1 && res.filter(x => x.rank === 1).length === 1) s.wins++;
+      s.sumToPar += e.toPar;
+      if (s.bestToPar === null || e.toPar < s.bestToPar) s.bestToPar = e.toPar;
+      s.skins += skins[e.player.id] || 0;
+    });
+  });
+  return Object.values(stats).sort((a, b) => b.points - a.points || a.sumToPar - b.sumToPar);
+}
+function headToHead() {
+  // h2h[a][b] = rounds where a beat b outright
+  const h2h = {};
+  const act = activePlayers();
+  act.forEach(a => { h2h[a.id] = {}; act.forEach(b => { if (a.id !== b.id) h2h[a.id][b.id] = 0; }); });
+  state.rounds.filter(r => r.finished).forEach(r => {
+    const res = roundResults(r);
+    res.forEach(a => res.forEach(b => {
+      if (a.player.id !== b.player.id && a.total < b.total && h2h[a.player.id] && h2h[a.player.id][b.player.id] != null) {
+        h2h[a.player.id][b.player.id]++;
+      }
+    }));
+  });
+  return h2h;
+}
+
+// ---------- rendering ----------
+function render() {
+  const el = document.getElementById('app');
+  document.getElementById('nav').classList.toggle('hidden', !state || screen === 'setup' || screen === 'play');
+  ['home','rounds','play','settings'].forEach(s => {
+    const b = document.getElementById('nav-' + s);
+    if (b) b.classList.toggle('on', screen === s);
+  });
+  document.getElementById('hdrTitle').textContent = state ? state.leagueName : 'Golf League';
+  const active = state && state.activeRoundId ? state.rounds.find(r => r.id === state.activeRoundId) : null;
+  document.getElementById('hdrSub').textContent =
+    screen === 'play' && active ? esc(active.course) + ' · ' + fmtDate(active.date) : 'Season ' + new Date().getFullYear();
+  document.getElementById('hdrRight').innerHTML = '';
+
+  if (!state || screen === 'setup') { el.innerHTML = renderSetup(); return; }
+  if (screen === 'home') el.innerHTML = renderHome();
+  else if (screen === 'rounds') el.innerHTML = renderRounds();
+  else if (screen === 'roundDetail') el.innerHTML = renderRoundDetail();
+  else if (screen === 'newRound') el.innerHTML = renderNewRound();
+  else if (screen === 'play') el.innerHTML = renderPlay();
+  else if (screen === 'settings') el.innerHTML = renderSettings();
+  window.scrollTo(0, 0);
+}
+
+function renderSetup() {
+  const first = db.leagues.length === 0;
+  return `
+  <div class="card">
+    <h2>${first ? 'Set up your league' : 'New league'}</h2>
+    <label>League name</label>
+    <input type="text" id="setupName" placeholder="League name" value="${first ? 'Tokofsky Golf League' : ''}">
+    <label>Players</label>
+    <input type="text" id="p0" placeholder="Player 1" value="${first ? 'Riley' : ''}">
+    <input type="text" id="p1" placeholder="Player 2" value="${first ? 'Dad' : ''}">
+    <input type="text" id="p2" placeholder="Player 3" value="${first ? 'Bro' : ''}">
+    <input type="text" id="p3" placeholder="Player 4 (optional)" value="">
+    <button class="btn" onclick="App.finishSetup()">Start the league ⛳️</button>
+    ${first ? '' : `<button class="btn secondary" style="margin-top:10px" onclick="App.go('settings')">Cancel</button>`}
+  </div>
+  ${first ? `<p class="muted" style="text-align:center">Everything saves to this phone's browser. You can export a backup anytime from the League tab.</p>` : ''}`;
+}
+
+function renderHome() {
+  const stats = seasonStats();
+  const medals = ['🥇', '🥈', '🥉'];
+  const rows = stats.map((s, i) => {
+    const hcp = handicapFor(s.player.id);
+    return `<tr class="${i === 0 && s.points > 0 ? 'rank1' : ''}">
+      <td><span class="medal">${s.points > 0 ? (medals[i] || '') : ''}</span> <b>${esc(s.player.name)}</b></td>
+      <td class="num"><b>${s.points % 1 ? s.points.toFixed(1) : s.points}</b></td>
+      <td class="num">${s.wins}</td>
+      <td class="num">${s.rounds}</td>
+      <td class="num">${s.rounds ? `<span class="${toParClass(Math.round(s.sumToPar/s.rounds))}">${toParStr(Math.round(s.sumToPar / s.rounds))}</span>` : '—'}</td>
+      <td class="num">${s.skins}</td>
+      <td class="num">${hcp == null ? '—' : (hcp <= 0 ? toParStr(Math.round(hcp)) : '+' + Math.round(hcp)).replace('++','+')}</td>
+    </tr>`;
+  }).join('');
+
+  const h2h = headToHead();
+  const act = activePlayers();
+  const h2hRows = act.map(a => {
+    const cells = act.map(b => {
+      if (a.id === b.id) return '<td class="num">—</td>';
+      return `<td class="num">${h2h[a.id][b.id]}–${h2h[b.id][a.id]}</td>`;
+    }).join('');
+    return `<tr><td><b>${esc(a.name)}</b></td>${cells}</tr>`;
+  }).join('');
+  const h2hHead = act.map(p => `<th class="num">vs ${esc(p.name)}</th>`).join('');
+
+  const finished = state.rounds.filter(r => r.finished);
+  const resume = state.activeRoundId ? `<button class="btn" style="margin-bottom:14px" onclick="App.resume()">▶️ Resume round in progress</button>` : '';
+
+  return `
+  ${resume}
+  <div class="card">
+    <h2>Season standings</h2>
+    <table>
+      <tr><th>Player</th><th class="num">Pts</th><th class="num">W</th><th class="num">Rds</th><th class="num">Avg</th><th class="num">Skins</th><th class="num">Hcp</th></tr>
+      ${rows}
+    </table>
+    ${finished.length === 0 ? '<p class="muted" style="margin-top:10px">No rounds yet — tap Play to start your first one.</p>' : ''}
+  </div>
+  <div class="card">
+    <h2>Head to head (wins)</h2>
+    <div class="scorecardWrap"><table><tr><th></th>${h2hHead}</tr>${h2hRows}</table></div>
+  </div>
+  <button class="btn" onclick="App.startRound()">⛳️ New round</button>`;
+}
+
+function renderRounds() {
+  const finished = state.rounds.filter(r => r.finished).slice().reverse();
+  if (finished.length === 0) return `<div class="card"><h2>Rounds</h2><p class="muted">No completed rounds yet.</p></div>`;
+  const items = finished.map(r => {
+    const res = roundResults(r);
+    const winner = res[0];
+    const line = res.map(e => `${esc(e.player.name)} ${e.total}`).join(' · ');
+    return `<div class="roundItem" onclick="App.openRound('${r.id}')">
+      <div><b>${esc(r.course)}</b> <span class="muted">${fmtDate(r.date)} · ${r.holes} holes</span><div class="who">${line}</div></div>
+      <span class="chip">🏆 ${esc(winner.player.name)}</span>
+    </div>`;
+  }).join('');
+  return `<div class="card"><h2>Round history</h2>${items}</div>`;
+}
+
+let detailRoundId = null;
+function renderRoundDetail() {
+  const r = state.rounds.find(x => x.id === detailRoundId);
+  if (!r) { screen = 'rounds'; return renderRounds(); }
+  const res = roundResults(r);
+  const skins = skinsFor(r);
+  const holeHead = Array.from({length: r.holes}, (_, i) => `<th>${i+1}</th>`).join('');
+  const parRow = `<tr><td><b>Par</b></td>${r.pars.map(p => `<td>${p}</td>`).join('')}<td><b>${r.pars.reduce((a,b)=>a+b,0)}</b></td></tr>`;
+  const playerRows = roundPlayers(r).map(p => {
+    const cells = r.scores[p.id].map((s, i) => {
+      if (s == null) return '<td>–</td>';
+      const d = s - r.pars[i];
+      const cls = d < 0 ? 'sc-birdie' : (d > 1 ? 'sc-bogey' : '');
+      return `<td class="${cls}">${s}</td>`;
+    }).join('');
+    return `<tr><td><b>${esc(p.name)}</b></td>${cells}<td><b>${totalFor(r, p.id)}</b></td></tr>`;
+  }).join('');
+  const resRows = res.map(e => `<tr>
+    <td>${e.rank === 1 ? '🏆 ' : ''}<b>${esc(e.player.name)}</b></td>
+    <td class="num">${e.total}</td>
+    <td class="num"><span class="${toParClass(e.toPar)}">${toParStr(e.toPar)}</span></td>
+    <td class="num">${e.points % 1 ? e.points.toFixed(1) : e.points}</td>
+    <td class="num">${skins.won[e.player.id] || 0}</td>
+  </tr>`).join('');
+  const skinsLine = skins.detail.length
+    ? skins.detail.map(d => `#${d.hole} ${esc((state.players.find(p=>p.id===d.pid)||{name:'?'}).name)}${d.count>1 ? ' ('+d.count+')' : ''}`).join(', ')
+    : 'No skins won.';
+  return `
+  <div class="card">
+    <h2>${esc(r.course)} — ${fmtDate(r.date)}</h2>
+    <table><tr><th>Player</th><th class="num">Score</th><th class="num">To par</th><th class="num">Pts</th><th class="num">Skins</th></tr>${resRows}</table>
+    <p class="muted" style="margin-top:8px">Skins: ${skinsLine}</p>
+  </div>
+  <div class="card">
+    <h2>Scorecard</h2>
+    <div class="scorecardWrap"><table class="scorecard"><tr><th>Hole</th>${holeHead}<th>Tot</th></tr>${parRow}${playerRows}</table></div>
+  </div>
+  <div class="row">
+    <button class="btn secondary" onclick="App.go('rounds')">← Back</button>
+    <button class="btn danger" onclick="App.deleteRound('${r.id}')">Delete round</button>
+  </div>`;
+}
+
+function renderNewRound() {
+  const picks = activePlayers().map(p =>
+    `<label class="pick"><input type="checkbox" class="playerPick" value="${p.id}" checked> ${esc(p.name)}</label>`).join('');
+  return `
+  <div class="card">
+    <h2>New round</h2>
+    <label>Who's playing? (uncheck for a 1-on-1)</label>
+    ${picks}
+    <label>Course</label>
+    <input type="text" id="nrCourse" placeholder="e.g. Pine Ridge" value="">
+    <label>Date</label>
+    <input type="date" id="nrDate" value="${today()}">
+    <label>Holes</label>
+    <select id="nrHoles"><option value="18">18 holes</option><option value="9">9 holes</option></select>
+    <label>Default par per hole</label>
+    <select id="nrPar"><option value="4">Par 4 (adjust as you play)</option><option value="3">Par 3 course</option></select>
+    <button class="btn" onclick="App.createRound()">Tee off ⛳️</button>
+    <button class="btn secondary" style="margin-top:10px" onclick="App.go('home')">Cancel</button>
+  </div>
+  <p class="muted" style="text-align:center">You can set each hole's real par on the scoring screen — tap 3 / 4 / 5 under the hole number.</p>`;
+}
+
+function renderPlay() {
+  const r = state.rounds.find(x => x.id === state.activeRoundId);
+  if (!r) { screen = 'home'; return renderHome(); }
+  const h = curHole;
+  const par = r.pars[h];
+  const parBtns = [3,4,5].map(p =>
+    `<button class="${par === p ? 'on' : ''}" onclick="App.setPar(${p})">Par ${p}</button>`).join('');
+  const playerRows = roundPlayers(r).map(p => {
+    const s = r.scores[p.id][h];
+    const shown = s != null ? s : par;
+    const tp = toParFor(r, p.id);
+    const done = playedHoles(r, p.id).length;
+    return `<div class="playerRow">
+      <div><div class="pname">${esc(p.name)}</div><div class="ptot">${totalFor(r,p.id)} thru ${done} · <span class="${toParClass(tp)}">${toParStr(tp)}</span></div></div>
+      <div class="stepper">
+        <button onclick="App.bump('${p.id}',-1)">−</button>
+        <div class="val ${s == null ? 'ghost' : ''}">${shown}</div>
+        <button onclick="App.bump('${p.id}',1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+  const pids = Object.keys(r.scores);
+  const dots = Array.from({length: r.holes}, (_, i) => {
+    const done = pids.every(pid => r.scores[pid][i] != null);
+    return `<span class="${done ? 'done' : ''} ${i === h ? 'cur' : ''}" onclick="App.jumpHole(${i})">${i+1}</span>`;
+  }).join('');
+  return `
+  <div class="card">
+    <div class="holeNav">
+      <button onclick="App.prevHole()" ${h === 0 ? 'disabled' : ''}>‹</button>
+      <div class="holeTitle">
+        <div class="h">Hole ${h+1}<span class="muted" style="font-size:14px"> / ${r.holes}</span></div>
+        <div class="parPick">${parBtns}</div>
+      </div>
+      <button onclick="App.nextHole()" ${h === r.holes - 1 ? 'disabled' : ''}>›</button>
+    </div>
+    ${playerRows}
+    <div class="holeDots">${dots}</div>
+  </div>
+  <div class="row">
+    <button class="btn secondary" onclick="App.go('home')">Save & exit</button>
+    <button class="btn" onclick="App.finishRound()">Finish round 🏁</button>
+  </div>
+  <p class="muted" style="text-align:center;margin-top:10px">Grayed number = par (not recorded yet). Tap + or − to record a score. Everything autosaves.</p>`;
+}
+
+function renderSettings() {
+  const playerInputs = activePlayers().map(p =>
+    `<div class="prow" style="margin-bottom:10px">
+      <input type="text" data-pid="${p.id}" class="pname-input" style="margin-bottom:0" value="${esc(p.name)}">
+      <button class="btn danger small" onclick="App.removePlayer('${p.id}')">✕</button>
+    </div>`).join('');
+  const removed = state.players.filter(p => p.removed);
+  const removedHtml = removed.length ? `<label style="margin-top:6px">Removed players</label>` + removed.map(p =>
+    `<div class="prow" style="margin-bottom:10px">
+      <span class="muted">${esc(p.name)}</span>
+      <button class="btn secondary small" onclick="App.restorePlayer('${p.id}')">Restore</button>
+    </div>`).join('') : '';
+  const leagueOptions = db.leagues.map(l =>
+    `<option value="${l.id}" ${l.id === db.activeLeagueId ? 'selected' : ''}>${esc(l.leagueName)}</option>`).join('');
+  return `
+  <div class="card">
+    <h2>Leagues</h2>
+    <label>Active league</label>
+    <select id="leaguePick" onchange="App.switchLeague(this.value)">${leagueOptions}</select>
+    <div class="row">
+      <button class="btn secondary" onclick="App.newLeague()">+ New league</button>
+      <button class="btn danger" onclick="App.deleteLeague()">Delete league</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>League settings</h2>
+    <label>League name</label>
+    <input type="text" id="setLeagueName" value="${esc(state.leagueName)}">
+    <label>Player names</label>
+    ${playerInputs}
+    ${removedHtml}
+    <button class="btn small" onclick="App.addPlayer()">+ Add player</button>
+    <button class="btn" style="margin-top:12px" onclick="App.saveSettings()">Save</button>
+  </div>
+  <div class="card">
+    <h2>Data</h2>
+    <div class="row">
+      <button class="btn secondary" onclick="App.exportData()">⬇️ Export backup</button>
+      <button class="btn secondary" onclick="document.getElementById('importFile').click()">⬆️ Import</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" class="hidden" onchange="App.importData(this)">
+    <p class="muted" style="margin-top:10px">Data lives in this browser only. Export a backup after big rounds, or to move the league to another phone.</p>
+  </div>
+  <div class="card">
+    <h2>How scoring works</h2>
+    <p class="muted">Round points: last place gets 1 pt, each spot above gets 1 more (3-man round: 3/2/1; 1-on-1: 2/1). Ties split. Wins = outright lowest score. Skins: lowest unique score on a hole wins it; ties carry over. Handicap: average of your best 3 of last 5 rounds vs par (9-hole rounds doubled). Players who sit out a round aren't affected by it.</p>
+  </div>`;
+}
+
+// ---------- actions ----------
+const App = {
+  go(s) { screen = s; render(); },
+  finishSetup() {
+    const name = document.getElementById('setupName').value.trim() || 'Golf League';
+    const players = [0,1,2,3]
+      .map(i => { const el = document.getElementById('p' + i); return el ? el.value.trim() : ''; })
+      .filter(Boolean)
+      .map(n => ({ id: uid(), name: n }));
+    if (players.length < 2) { alert('Enter at least 2 players.'); return; }
+    const lg = { id: uid(), leagueName: name, players, rounds: [], activeRoundId: null };
+    db.leagues.push(lg);
+    db.activeLeagueId = lg.id;
+    state = lg;
+    curHole = 0;
+    save(); screen = 'home'; render();
+  },
+  switchLeague(id) {
+    const lg = db.leagues.find(l => l.id === id);
+    if (!lg) return;
+    db.activeLeagueId = id; state = lg; curHole = 0;
+    save(); render();
+  },
+  newLeague() { screen = 'setup'; render(); },
+  deleteLeague() {
+    if (!confirm('Delete "' + state.leagueName + '" and all its rounds? This can’t be undone.')) return;
+    db.leagues = db.leagues.filter(l => l.id !== state.id);
+    state = db.leagues[0] || null;
+    db.activeLeagueId = state ? state.id : null;
+    save(); screen = state ? 'settings' : 'home'; render();
+  },
+  startRound() {
+    if (state.activeRoundId) { this.resume(); return; }
+    screen = 'newRound'; render();
+  },
+  createRound() {
+    const pids = [...document.querySelectorAll('.playerPick:checked')].map(c => c.value);
+    if (pids.length < 2) { alert('Pick at least 2 players.'); return; }
+    const course = document.getElementById('nrCourse').value.trim() || 'Home course';
+    const date = document.getElementById('nrDate').value || today();
+    const holes = parseInt(document.getElementById('nrHoles').value, 10);
+    const par = parseInt(document.getElementById('nrPar').value, 10);
+    const scores = {};
+    state.players.filter(p => pids.includes(p.id)).forEach(p => scores[p.id] = Array(holes).fill(null));
+    const round = { id: uid(), course, date, holes, pars: Array(holes).fill(par), scores, finished: false };
+    state.rounds.push(round);
+    state.activeRoundId = round.id;
+    curHole = 0;
+    save(); screen = 'play'; render();
+  },
+  resume() { curHole = this._firstOpenHole(); screen = 'play'; render(); },
+  _firstOpenHole() {
+    const r = state.rounds.find(x => x.id === state.activeRoundId);
+    if (!r) return 0;
+    const pids = Object.keys(r.scores);
+    for (let i = 0; i < r.holes; i++) {
+      if (!pids.every(pid => r.scores[pid][i] != null)) return i;
+    }
+    return r.holes - 1;
+  },
+  setPar(p) {
+    const r = state.rounds.find(x => x.id === state.activeRoundId);
+    r.pars[curHole] = p; save(); render();
+  },
+  bump(pid, d) {
+    const r = state.rounds.find(x => x.id === state.activeRoundId);
+    const cur = r.scores[pid][curHole];
+    let next = (cur == null ? r.pars[curHole] : cur) + (cur == null && d > 0 ? 0 : d);
+    // first tap of + records par; first tap of − records par−1; then steps normally
+    if (next < 1) next = 1;
+    if (next > 15) next = 15;
+    r.scores[pid][curHole] = next;
+    save(); render();
+  },
+  prevHole() { if (curHole > 0) { curHole--; render(); } },
+  nextHole() {
+    const r = state.rounds.find(x => x.id === state.activeRoundId);
+    if (curHole < r.holes - 1) { curHole++; render(); }
+  },
+  jumpHole(i) { curHole = i; render(); },
+  finishRound() {
+    const r = state.rounds.find(x => x.id === state.activeRoundId);
+    const pids = Object.keys(r.scores);
+    let missing = 0;
+    for (let i = 0; i < r.holes; i++) pids.forEach(pid => { if (r.scores[pid][i] == null) missing++; });
+    if (missing > 0) {
+      if (!confirm(missing + ' score(s) are blank. Fill them with par and finish?')) return;
+      for (let i = 0; i < r.holes; i++) pids.forEach(pid => { if (r.scores[pid][i] == null) r.scores[pid][i] = r.pars[i]; });
+    }
+    r.finished = true;
+    state.activeRoundId = null;
+    save();
+    const res = roundResults(r);
+    detailRoundId = r.id;
+    screen = 'roundDetail';
+    render();
+    setTimeout(() => alert('🏆 ' + res[0].player.name + ' takes it with ' + res[0].total + ' (' + toParStr(res[0].toPar) + ')!'), 50);
+  },
+  openRound(id) { detailRoundId = id; screen = 'roundDetail'; render(); },
+  deleteRound(id) {
+    if (!confirm('Delete this round? This can’t be undone.')) return;
+    state.rounds = state.rounds.filter(r => r.id !== id);
+    if (state.activeRoundId === id) state.activeRoundId = null;
+    save(); screen = 'rounds'; render();
+  },
+  addPlayer() {
+    state.players.push({ id: uid(), name: 'Player ' + (activePlayers().length + 1) });
+    save(); render();
+  },
+  removePlayer(id) {
+    const p = state.players.find(x => x.id === id);
+    if (!p) return;
+    if (activePlayers().length <= 2) { alert('A league needs at least 2 players.'); return; }
+    if (!confirm('Remove ' + p.name + ' from the league? Their past rounds stay in history, and you can restore them anytime.')) return;
+    p.removed = true;
+    save(); render();
+  },
+  restorePlayer(id) {
+    const p = state.players.find(x => x.id === id);
+    if (p) { p.removed = false; save(); render(); }
+  },
+  saveSettings() {
+    state.leagueName = document.getElementById('setLeagueName').value.trim() || state.leagueName;
+    document.querySelectorAll('.pname-input').forEach(inp => {
+      const p = state.players.find(x => x.id === inp.dataset.pid);
+      if (p && inp.value.trim()) p.name = inp.value.trim();
+    });
+    save(); screen = 'home'; render();
+  },
+  exportData() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'golf-league-backup-' + today() + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  },
+  importData(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        let next = null;
+        if (Array.isArray(data.leagues)) next = data;
+        else if (data.players && data.rounds) { // old single-league backup
+          const lg = migrateLeague(data);
+          next = { leagues: [lg], activeLeagueId: lg.id };
+        }
+        if (!next) throw new Error('bad format');
+        if (!confirm('Replace all current league data with this backup?')) return;
+        db = next;
+        state = db.leagues.find(l => l.id === db.activeLeagueId) || db.leagues[0] || null;
+        db.activeLeagueId = state ? state.id : null;
+        save(); screen = 'home'; render();
+      } catch (e) { alert('That file doesn’t look like a league backup.'); }
+    };
+    reader.readAsText(file);
+    input.value = '';
+  },
+};
+
+render();
+</script>
+</body>
+</html>
